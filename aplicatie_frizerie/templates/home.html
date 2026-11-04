@@ -1,0 +1,71 @@
+{% extends 'baza.html' %}
+
+{% load static %}
+
+{% block submeniu_acasa %}
+<ul class="submeniu">
+  <li><a href="#orar">Orar de lucru</a></li>
+  <li><a href="#promotii">Promoții curente</a></li>
+</ul>
+{% endblock %}
+
+{% block content %}
+  <section id="prezentare">
+    <h2>Bine ați venit la frizeria Enola!</h2>
+    <p>Folosiți link-urile pentru a naviga website-ul.</p>
+    <p>Acesta este un site care prezintă ofertele unui lanț de frizerii din București.</p>
+    <p>La Enola, îmbinăm măiestria frizerilor cu cele mai bune produse profesionale.</p>
+  </section>
+
+  <section id="orar">
+    <h2>Orar de lucru</h2>
+    <table class="tabel-orar">
+      <thead>
+        <tr>
+          <th>Zi a săptămânii</th>
+          <th>Interval orar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Luni - Vineri</td>
+          <td>09:00 - 20:00</td>
+        </tr>
+        <tr>
+          <td>Sâmbătă</td>
+          <td>10:00 - 18:00</td>
+        </tr>
+        <tr>
+          <td>Duminică</td>
+          <td>Închis</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="promotii">
+    <h2>Promoții curente</h2>
+    <ul class="lista-promotii">
+      <li>
+        <strong>Pachet Complet (Tuns + Îngrijire Barbă):</strong> Reducere de 20% în zilele de marți și miercuri.
+      </li>
+      <li>
+        <strong>Bun Venit (Client Nou):</strong> 15% discount la prima programare efectuată.
+      </li>
+      <li>
+        <strong>Happy Hour de Amiază (12:00 - 15:00):</strong> Spălat și styling gratuit la orice serviciu de tuns.
+      </li>
+    </ul>
+  </section>
+
+  <section id="servicii">
+    <h2>Servicii de bază</h2>
+    <p>Echipa noastră oferă tuns clasic, fade modern, conturare barbă cu briciul și tratamente de scalp.</p>
+    <img src="{% static 'images/freza1.jpg' %}" alt="Company Logo">
+  </section>
+
+  <section id="locatie">
+    <h2>Locație</h2>
+    <p>Ne găsiți în București, Sector 1, pe Calea Victoriei nr. 45.</p>
+  </section>
+{% endblock %}

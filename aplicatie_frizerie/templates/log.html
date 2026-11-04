@@ -1,0 +1,42 @@
+{% extends 'baza.html' %}
+
+{% block content %}
+  {% if eroare %}
+    <p>{{ eroare }}</p>
+  {% endif %}
+  <h2>Accesari:</h2>
+  {% if tabel %}
+    <table style="border-collapse: collapse">
+      <tr>
+        {% for eticheta in etichete_tabel %}
+          <th>{{ eticheta }}</th>
+        {% endfor %}
+      </tr>
+      {% for row in tabel %}
+      <tr>
+        {% for data in row %}
+          <td style="border: 1px solid black">{{ data }}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+  {% endif %}
+  {% if not tabel %}
+    {% for accesare in accesari %}
+      <div class="log-line" style="border-top:2px solid black; border-bottom:2px solid black">
+        <pre>{{ accesare }}</pre>  
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% if numar %}
+    <p>Numarul total accesari: {{ numar }}</p>
+  {% endif %}
+  <p>Cea mai accesata pagina: <b>{{ most_accesed }}</b></p>
+  <p>Cea mai putin accesata pagina: <b>{{ least_accesed }}</b></p>
+  <div>
+    <h3>Parametri primiti:</h3>
+    {% for parametru in parametri %}
+      <p> {{ parametru }}</p>  
+    {% endfor %} 
+  </div>
+{% endblock%}

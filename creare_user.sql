@@ -1,0 +1,8 @@
+CREATE USER andrei WITH ENCRYPTED PASSWORD 'andrei';
+GRANT ALL ON DATABASE cofetarie_db TO andrei ;
+ALTER ROLE andrei SET search_path = django, public;
+GRANT ALL ON SCHEMA django to andrei;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA django TO andrei;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA django TO andrei ;
+GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA django TO andrei ;
+

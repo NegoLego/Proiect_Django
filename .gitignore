@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+
+pyrightconfig.json
+
+# Bytecode și cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Bază de date locală (SQLite) și fișiere media încărcate local
+db.sqlite3
+/media/
+
+# Variabile de mediu / secrete
+.env
+
+# Fișiere IDE / OS
+.vscode/
+.idea/
+.DS_Store
