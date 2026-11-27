@@ -1,0 +1,98 @@
+{% extends './baza.html' %}
+{% load static %}
+
+{% block title %} Produse {%endblock %}
+
+{% block content %}
+
+<style>
+    img.main {
+        width: auto;
+        height: 360px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+</style>
+
+<h1>{{serviciu.nume}}</h1>
+<p style="margin: 4px 0; font-size: 0.9em; color: #555">
+    Categorie: <a href="{{ serviciu.tip_serviciu.get_absolute_url }}">{{ serviciu.tip_serviciu|default:"Nespecificată" }}</a>
+</p>
+
+{% if serviciu.poza %}
+<img
+    src="{{ serviciu.poza.url }}"
+    alt="{{ serviciu.nume }}"
+    class="main"
+/>
+{% else %}
+<img
+    src="{% static 'img/placeholder.jpg' %}"
+    alt="Fără imagine"
+    class="main"
+/>
+{% endif %}
+
+{% if serviciu.are_stoc_redus %}
+    <p style="font-size: 13px; color: red"> Stoc limitat </p>
+{% endif %}
+<h3>Detalii:</h3>
+<p>Descriere:</p>
+<p style="margin-bottom: 30px">{{serviciu.descriere}}</p>
+<p style="margin: 4px 0; font-weight: bold; color: #2e7d32">
+    Pret: {{ serviciu.pret }} RON
+</p>
+<p>Timp estimat: {{serviciu.timp_estimat}} minute</p>
+<p>Programare obligatorie: {{serviciu.cu_programare|yesno:"Da,Nu"}}</p>
+<p>Incercare gratuita: {{serviciu.incercare_gratuita|yesno:"Da,Nu"}}</p>
+
+<h3>Servicii similare:</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0">
+  {% for serviciu in servicii_similare %}
+  <div
+    style="
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      width: 220px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    "
+  >
+    {% if serviciu.poza %}
+    <img
+      src="{{ serviciu.poza.url }}"
+      alt="{{ serviciu.nume }}"
+      style="width: 100%; height: 160px; object-fit: cover; border-radius: 4px"
+    />
+    {% else %}
+    <img
+      src="{% static 'img/placeholder.jpg' %}"
+      alt="Fără imagine"
+      style="width: 100%; height: 160px; object-fit: cover; border-radius: 4px"
+    />
+    {% endif %}
+
+    <h3 style="margin: 12px 0 6px 0; text-align: center">
+      <a href="{{serviciu.get_absolute_url}}">{{ serviciu.nume }}</a>
+    </h3>
+    <p style="margin: 4px 0; font-weight: bold; color: #2e7d32">
+      {{ serviciu.pret }} RON
+    </p>
+    {% if serviciu.are_stoc_redus %}
+        <p style="font-size: 11px; color: red"> Stoc limitat </p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div>
+  {% if pagina.has_previous %}
+  <a href="?pagina={{ pagina.previous_page_number }}">« Anterior</a>
+  {% endif %} {% if pagina.has_next %}
+  <a href="?pagina={{ pagina.next_page_number }}">Următor »</a>
+  {% endif %}
+</div>
+{% endblock %}

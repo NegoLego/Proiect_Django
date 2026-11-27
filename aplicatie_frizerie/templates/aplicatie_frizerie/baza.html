@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Frizeria Enola{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/nav.css' %}">
+    <link rel="stylesheet" href="{% static 'css/nav.css' %}"><head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    </head>
   </head>
   <body>
     <header>
@@ -24,9 +26,21 @@
           <li><a href="{% url 'cos_virtual' %}">Coș virtual</a></li>
           <li><a href="{% url 'info' %}">Info Server</a></li>
           <li><a href="{% url 'log' %}">Log</a></li>
+
+          <li class="has-submeniu">
+            <a href="#">Categorii</a>
+            <ul class="submeniu">
+                {% for categorie in categorii %}
+                    <li>
+                      <a href="{{ categorie.get_absolute_url }}">{{ categorie.nume }}</a>
+                    </li>
+                  {% endfor %}
+            </ul>
+          </li>
+
         </ul>
       </nav>
-    </header>       
+    </header>
     <main>
       {% block content %}{% endblock %}
     </main>

@@ -1,0 +1,99 @@
+{% extends './baza.html' %}
+{% load static %}
+
+{% block title %} Produse {% endblock %}
+{% block content %}
+<style>
+    .taguri-active {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+    }
+    .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #e02525;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+    }
+    .tag a {
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        opacity: 0.8;
+    }
+    .tag a:hover {
+        opacity: 1;
+    }
+</style>
+
+<h1>{% if nume_categorie %}{{ nume_categorie }}{% else %}Servicii{% endif %}</h1>
+{% if informatii_suplimentare %}
+    <p>{{ informatii_suplimentare }}</p>
+{% endif %}
+
+<span>
+    Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}.
+</span>
+
+{% if taguri_si_linkuri %}
+    <h2>Taguri active:</h2>
+    <div class="taguri-active">
+        {% for tag, fara_tag in taguri_si_linkuri %}
+            <span class="tag">
+                {{ tag }}
+                <a href="?sort={{ order }}&column={{ column }}{% if fara_tag %}&taguri={{ fara_tag }}{% endif %}">
+                    &times;
+                </a>
+            </span>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    {% if pagina %}
+            <p>Se afișează produsele între {{ pagina.start_index }} și {{ pagina.end_index }} din totalul de {{ pagina.paginator.count }} produse.</p>
+    {% endif %}
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0;">
+      {% for serviciu in pagina.object_list %}
+          <div style="border: 3px solid {{ serviciu.tip_serviciu.culoare }}; border-radius: 8px; padding: 16px; width: 220px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;">
+              {% if serviciu.poza %}
+                  <img src="{{ serviciu.poza.url }}" alt="{{ serviciu.nume }}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 4px;">
+              {% else %}
+                  <img src="{% static 'img/placeholder.jpg' %}" alt="Fără imagine" style="width: 100%; height: 160px; object-fit: cover; border-radius: 4px;">
+              {% endif %}
+
+              <h3 style="margin: 12px 0 6px 0; text-align: center;"><a href={{serviciu.get_absolute_url}} >{{ serviciu.nume }}</a></h3>
+              <p style="margin: 4px 0; font-weight: bold; color: #2e7d32;">{{ serviciu.pret }} RON</p>
+              <p style="margin: 4px 0; font-size: 0.9em; color: #555;">
+                  <span><i class="{{ serviciu.tip_serviciu.sigla }}"></i></span>
+                  Categorie: {{ serviciu.tip_serviciu|default:"Nespecificată" }}
+              </p>
+              {% if serviciu.taguri %}
+                <div class="taguri">
+                    {% for tag in serviciu.taguri %}
+                    <a href="?taguri={%if string_taguri%}{{string_taguri}},{%endif%}{{tag}}&column={{column}}&sort={{order}}"><span class="tag"> {{ tag }}</span></a>
+                    {% endfor %}
+                </div>
+              {% endif %}
+              {% if serviciu.are_stoc_redus %}
+                <p style="font-size: 11px; color: red"> Stoc limitat </p>
+              {% endif %}
+          </div>
+      {% endfor %}
+  </div>
+  <div style="margin-bottom: 15px;">
+      Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}.
+  </div>
+  <div>
+      {% if pagina.has_previous %}
+      <a href="?pagina={{ pagina.previous_page_number }}&column={{column}}&sort={{order}}{%if string_taguri%}&taguri={{string_taguri}}{%endif%}">« Anterior</a>
+      {% endif %}
+      {% if pagina.has_next %}
+          <a href="?pagina={{ pagina.next_page_number }}&column={{column}}&sort={{order}}{%if string_taguri%}&taguri={{string_taguri}}{%endif%}">Următor »</a>
+      {% endif %}
+  </div>
+{% endblock %}

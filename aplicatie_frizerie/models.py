@@ -1,6 +1,8 @@
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import constraints
+from django.urls import reverse
+from django.conf import settings
 
 
 class Tip_serviciu(models.Model):
@@ -18,11 +20,14 @@ class Tip_serviciu(models.Model):
         choices=Optiuni_public_tinta.choices,
     )
 
+    def get_absolute_url(self):
+        return reverse("categorie", kwargs={"nume_categorie": self.nume})
+
     class Meta:
         verbose_name_plural = "Tipuri serviciu"
 
     def __str__(self):
-        return f"Serviciu de tip: {self.nume} pentru {self.public_tinta}"
+        return f"{self.nume}"
 
 
 class Serviciu(models.Model):
@@ -42,7 +47,7 @@ class Serviciu(models.Model):
         },
     )
     timp_estimat = models.PositiveIntegerField(
-        help_text="Durata estimativa in minute", null=True
+        help_text="Durata estimativa in minute", null=True, blank=True
     )
     cu_programare = models.BooleanField(
         default=False,
@@ -58,9 +63,19 @@ class Serviciu(models.Model):
         base_field=models.CharField(max_length=32),
         help_text="Pasii principali pe scurt",
         null=True,
+        blank=True,
+    )
+    poza = models.ImageField(upload_to="servicii/", null=True, blank=True)
+    stoc = models.PositiveIntegerField(null=True)
+    taguri = ArrayField(
+        base_field=models.CharField(max_length=32), null=True, blank=True
     )
 
     tip_serviciu = models.ForeignKey(Tip_serviciu, on_delete=models.CASCADE, null=True)
+
+    @property
+    def are_stoc_redus(self):
+        return self.stoc and self.stoc <= settings.STOC_MIN
 
     class Meta:
         ordering = ["data_introducerii"]
@@ -75,7 +90,10 @@ class Serviciu(models.Model):
         verbose_name_plural = "Servicii"
 
     def __str__(self):
-        return f"Produs: {self.nume} ({self.pret} RON)"
+        return f"{self.nume} ({self.pret} RON)"
+
+    def get_absolute_url(self):
+        return reverse("serviciu", kwargs={"pk": self.pk})
 
 
 class Salon(models.Model):

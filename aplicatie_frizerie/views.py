@@ -1,132 +1,33 @@
+from http.client import HTTPResponse
+from django.core.mail import send_mail
 from django.shortcuts import render
 from django.http import HttpResponse
-from datetime import datetime
-from .models import Serviciu
+from .models import Serviciu, Tip_serviciu
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-
-ZILE_RO = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
-LUNI_RO = [
-    "Ianuarie",
-    "Februarie",
-    "Martie",
-    "Aprilie",
-    "Mai",
-    "Iunie",
-    "Iulie",
-    "August",
-    "Septembrie",
-    "Octombrie",
-    "Noiembrie",
-    "Decembrie",
-]
-
-FORMAT_IMPLICIT_RO = "%A, %d %B %Y. %H:%M:%S"
-
-
-def formateaza_data_ro(dt: datetime, format_str: str = FORMAT_IMPLICIT_RO) -> str:
-    zi_saptamana = ZILE_RO[dt.weekday()]
-    nume_luna = LUNI_RO[dt.month - 1]
-
-    rezultat = (
-        format_str.replace("%A", zi_saptamana)
-        .replace("%a", zi_saptamana[:2])
-        .replace("%B", nume_luna)
-        .replace("%b", nume_luna[:3])
-    )
-
-    formatted = dt.strftime(rezultat)
-    return formatted
-
-
-class Accesare:
-    contor = 0
-
-    def __init__(self, ip_client, parametri={}, url=""):
-        self.id = Accesare.contor
-        Accesare.contor += 1
-        self.ip_client = ip_client
-        self.url = url
-        self.parametri = parametri
-        self.data = datetime.now()
-
-    def __str__(self):
-        return f"""
-            Accesare.
-            url: {self.string_url()}
-            pagina: {self.pagina()}
-            data: {self.calculeaza_data()}
-            lista_parametri: {self.lista_parametri()}
-            id: {self.id} 
-            ip client: {self.ip_client}"""
-
-    def lista_parametri(self):
-        return [(k, val) for k, v_list in self.parametri.lists() for val in v_list]
-
-    def string_url(self):
-        return (
-            self.url + "/" + "&".join([f"{k}={v}" for k, v in self.parametri.items()])
-        )
-
-    def pagina(self):
-        return self.url.split("/")[-1] or 'Home ("/")'
-
-    def calculeaza_data(self, format=FORMAT_IMPLICIT_RO, tip_string=""):
-        if tip_string == "element":
-            return "<p>" + formateaza_data_ro(self.data, format) + "</p>"
-        return formateaza_data_ro(self.data, format)
-
-    def get_propr(self, propr_list) -> list[str]:
-        propr = []
-        if "url" in propr_list:
-            propr.append(self.string_url())
-        if "pagina" in propr_list:
-            propr.append(self.pagina())
-        if "data" in propr_list:
-            propr.append(self.calculeaza_data())
-        if "lista_parametri" in propr_list:
-            propr.append(self.lista_parametri())
-        if "id" in propr_list:
-            propr.append(self.id)
-        if "ip" in propr_list:
-            propr.append(self.ip_client)
-
-        return propr
-
-
-accesari: list[Accesare] = []
-
-
-def stocheaza_accesare(request):
-    url = request.path
-    parametri = request.GET
-
-    accesare = Accesare(request.ip, parametri, url)
-    accesari.append(accesare)
-
-    print(str(accesare))
-    return accesare
+from .accesari import accesari
+from django.contrib.auth.models import User, Permission
+from django.conf import settings
 
 
 def index(request):
-    stocheaza_accesare(request)
-    return render(request, "home.html")
+    return render(request, "aplicatie_frizerie/home.html")
 
 
 def info(request):
-    accesare = stocheaza_accesare(request)
-    parametri = accesare.parametri
-    element_data = accesare.calculeaza_data()
+    parametri = request.accesare.parametri
+    element_data = request.accesare.calculeaza_data()
     if parametri.get("data") == "zi":
-        element_data = accesare.calculeaza_data("%A, %d %B %Y")
+        element_data = request.accesare.calculeaza_data("%A, %d %B %Y")
     elif parametri.get("data") == "timp":
-        element_data = accesare.calculeaza_data("%H:%M:%S")
+        element_data = request.accesare.calculeaza_data("%H:%M:%S")
 
-    return render(request, "info.html", {"element_data": element_data})
+    return render(
+        request, "aplicatie_frizerie/info.html", {"element_data": element_data}
+    )
 
 
 def log(request):
-    accesare = stocheaza_accesare(request)
-    parametri = accesare.parametri
+    parametri = request.accesare.parametri
 
     accesari_afis = accesari
     numar_afis = None
@@ -204,12 +105,12 @@ def log(request):
 
     return render(
         request,
-        "log.html",
+        "aplicatie_frizerie/log.html",
         {
             "accesari": accesari_afis,
             "numar": numar_afis,
             "eroare": eroare_afis,
-            "parametri": accesare.lista_parametri() or ["Niciun parametru"],
+            "parametri": request.accesare.lista_parametri() or ["Niciun parametru"],
             "tabel": tabel_afis,
             "etichete_tabel": tabel,
             "most_accesed": most_acc,
@@ -219,33 +120,42 @@ def log(request):
 
 
 def istoric(request):
-    stocheaza_accesare(request)
-    return render(request, "istoric.html")
+    return render(request, "aplicatie_frizerie/istoric.html")
 
 
 def despre(request):
-    stocheaza_accesare(request)
-    return render(request, "despre.html")
+    return render(request, "aplicatie_frizerie/despre.html")
 
 
 def info_accesare(request, id):
-    stocheaza_accesare(request)
     accesare = None
     id = int(id)
     for acc in accesari:
         if acc.id == id:
             accesare = acc
 
-    return render(request, "accesare.html", {"accesare": accesare})
+    return render(request, "aplicatie_frizerie/accesare.html", {"accesare": accesare})
 
 
-def produse(request):
-    stocheaza_accesare(request)
-
+def process_produse_endpoint(request, categorie=None):
     nrPagina = request.GET.get("pagina", 1)
-    # veti trata situatia in care nu e dat un numar intreg
+    order = request.GET.get("sort", "a")
+    column = request.GET.get("column", "nume")
+    taguri = request.GET.get("taguri", "")
+
     produse = Serviciu.objects.all()
-    paginator = Paginator(produse, 4)
+    if categorie:
+        produse = Serviciu.objects.filter(tip_serviciu__nume=categorie)
+
+    lista_taguri = list(set(t for t in taguri.split(",") if t))
+
+    if lista_taguri:
+        produse = produse.filter(taguri__contains=lista_taguri)
+
+    column_with_order = f"-{column}" if order == "d" else column
+    produse = produse.order_by(column_with_order)
+
+    paginator = Paginator(produse, settings.PROD_PER_PAG)
     mesajEroare = None
     try:
         obPagina = paginator.page(nrPagina)
@@ -256,18 +166,92 @@ def produse(request):
         obPagina = None
         mesajEroare = "Parametrul 'pagina' trebuie sa aiba valoarea intreaga"
 
+    lista_fara = [",".join([x for x in lista_taguri if x != y]) for y in lista_taguri]
+    taguri_si_linkuri = list(zip(lista_taguri, lista_fara))
+
+    return {
+            "pagina": obPagina,
+            "eroare": mesajEroare,
+            "column": column,
+            "order": order,
+            "lista_taguri": lista_taguri,
+            "string_taguri": ",".join(lista_taguri),
+            "taguri_si_linkuri": taguri_si_linkuri
+        }
+
+
+def produse(request):
+    template_dict = process_produse_endpoint(request)
+
     return render(
         request,
-        "produse.html",
-        {"pagina": obPagina, "eroare": mesajEroare},
+        "aplicatie_frizerie/produse.html",
+        template_dict
     )
 
 
 def contact(request):
-    stocheaza_accesare(request)
-    return render(request, "in_lucru.html")
+    return render(request, "aplicatie_frizerie/in_lucru.html")
 
 
 def cos_virtual(request):
-    stocheaza_accesare(request)
-    return render(request, "in_lucru.html")
+    return render(request, "aplicatie_frizerie/in_lucru.html")
+
+
+def mail(request):
+    send_mail(
+        "Salut",
+        "Ai primit acest mail de la Django",
+        "mangoDjangoFMI@gmail.com",
+        ["mangoDjangoFMI@gmail.com"],
+    )
+    return HttpResponse(b"<html><body><h2>E-mail ul a fost trimis</h2></body></html>")
+
+
+def permisiuni(request):
+    user = User.objects.get(username="Costica")
+    return render(
+        request,
+        "aplicatie_frizerie/permisiuni.html",
+        {
+            "addServiciu": user.has_perm("aplicatie_frizerie.add_serviciu"),
+            "deleteServiciu": user.has_perm("aplicatie_frizerie.delete_serviciu"),
+            "addGroup": user.has_perm("auth.add_group"),
+            "deleteGroup": user.has_perm("auth.delete_group"),
+        },
+    )
+
+
+def serviciu(request, pk):
+    serviciu_selectat = Serviciu.objects.get(id=pk)
+
+    if not serviciu_selectat:
+        return render(request, "aplicatie_frizerie/404.html")
+
+    servicii_similare = (
+        Serviciu.objects.filter(tip_serviciu=serviciu_selectat.tip_serviciu)
+        .exclude(pk=serviciu_selectat.pk)
+        .order_by("?")[:3]
+    )
+
+    return render(
+        request,
+        "aplicatie_frizerie/serviciu.html",
+        {"serviciu": serviciu_selectat, "servicii_similare": servicii_similare},
+    )
+
+def categorie(request, nume_categorie: str):
+    nume_categorie = nume_categorie.capitalize()
+    context = process_produse_endpoint(request, categorie=nume_categorie)
+
+    tip_serviciu = Tip_serviciu.objects.filter(nume=nume_categorie).first()
+    descriere = tip_serviciu.descriere if tip_serviciu else None
+
+    context.update(
+        {
+            "nume_categorie": nume_categorie,
+            "informatii_suplimentare": descriere,
+        }
+    )
+
+    return render(request, "aplicatie_frizerie/produse.html", context)

@@ -1,12 +1,15 @@
+from .accesari import Accesare, accesari
+
+
 class MiddlewareNou:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        # cod de procesare a cererii ....
-        # putem trimite date către funcția de vizualizare; le setăm ca proprietăți în obiectul request
-        request.proprietate_noua = 17
         request.ip = get_ip(request)
+        accesari.append(Accesare(request.ip, request.GET, request.path))
+        request.accesare = accesari[-1]
+
         # se apelează indirect funcția de vizualizare (din views.py)
         response = self.get_response(request)
 

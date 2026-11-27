@@ -1,0 +1,24 @@
+{% extends './baza.html' %} 
+{% block title %}Permisiuni{% endblock %} 
+
+{% block content %}
+<h1>Permisiuni</h1>
+<h3>User: Costica</h3>
+<div>
+  <h2>Permisiuni servicii:</h2>
+  {% if addServiciu %}
+    <p>Poate adauga serviciu</p>
+    {% endif %}
+  {% if deleteServiciu %}
+    <p>Poate sterge serviciu</p>
+    {% endif %}
+
+  <h2>Permisiuni grupuri:</h2>
+  {% if addGroup %}
+    <p>Poate adauga grup</p>
+    {% endif %}
+  {% if deleteGroup %}
+    <p>Poate sterge grup</p>
+    {% endif %}
+</div>
+{% endblock %}

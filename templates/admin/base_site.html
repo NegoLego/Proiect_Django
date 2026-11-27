@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %} 
+{% load static %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+        <img src="{% static 'img/logo.jpg' %}" 
+             alt="Logo" 
+             style="height: 36px; width: auto; vertical-align: middle;">
+        <span>{{ site_header|default:_('Django administration') }}</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block extrahead %} 
+{{ block.super }}
+<style>
+  :root {
+    --primary: pink;
+    --secondary: #30a240;
+    --primary-fg: #ffffff;
+    --body-bg: #283472;
+    --breadcrumbs-bg: #203070;
+    --selected-row: #29bbab;
+  }
+</style>
+{% endblock %}
