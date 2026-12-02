@@ -251,6 +251,7 @@ def categorie(request, nume_categorie: str):
         {
             "nume_categorie": nume_categorie,
             "informatii_suplimentare": descriere,
+            "icon_categorie": tip_serviciu.sigla
         }
     )
 

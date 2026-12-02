@@ -31,7 +31,7 @@
     }
 </style>
 
-<h1>{% if nume_categorie %}{{ nume_categorie }}{% else %}Servicii{% endif %}</h1>
+<h1>{% if nume_categorie %} <span><i class="{{ icon_categorie }}"></i></span> {{ nume_categorie }}{% else %}Servicii{% endif %}</h1>
 {% if informatii_suplimentare %}
     <p>{{ informatii_suplimentare }}</p>
 {% endif %}
